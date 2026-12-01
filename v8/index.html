@@ -1032,6 +1032,8 @@
   .o-compare-btn .cta-dot{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#7B4FF3;transition:transform .25s ease}
   .o-compare-btn:hover .cta-dot{transform:rotate(-45deg)}
   @media (max-width:760px){.o-compare-btn{font-size:15px;padding:7px 7px 7px 20px}.o-compare-btn .cta-dot{width:36px;height:36px}}
+  .shot-badge{box-shadow:0 10px 24px -10px rgba(10,4,40,.7)}
+  @media (max-width:760px){.shot-badge{display:none !important}}
 </style>
 </head>
 <body>
@@ -1330,9 +1332,9 @@
       <div class="fc-dots" id="fc-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <div style="margin-top:clamp(32px,4vw,48px);padding:clamp(18px,2.2vw,26px);border-radius:26px;background:#F7F4FF">
         <div style="position:relative;border-radius:18px;background:#fff;padding:10px;box-shadow:0 30px 60px -44px rgba(43,10,120,.7)">
-          <div style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background-color:#F4EEFF;background-image:repeating-linear-gradient(135deg,rgba(101,34,232,.07) 0 2px,transparent 2px 12px);display:flex;align-items:center;justify-content:center">
-            <span style="font-weight:700;font-size:12px;letter-spacing:.14em;color:#8A76B8;text-align:center;padding:0 24px"><span data-bind="shotPlaceholder"></span></span>
-            <span style="position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:rgba(22,10,51,.9);color:#fff;font-weight:700;font-size:13px;letter-spacing:-.01em"><span style="color:#C9A8FF;font-size:11px"><span data-bind="shotNum"></span></span><span data-bind="shotLabel"></span></span>
+          <div style="position:relative;aspect-ratio:1903/999;max-width:100%;border-radius:12px;overflow:hidden;background-color:#fff;display:flex;align-items:center;justify-content:center">
+            <img id="shot-img" src="captures/tableau-de-bord.webp" alt="Capture de Maestro : tableau de bord" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;background:#fff;transition:opacity .25s ease">
+            <span class="shot-badge" style="position:absolute;bottom:14px;right:14px;display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border-radius:999px;background:rgba(22,10,51,.9);color:#fff;font-weight:700;font-size:13px;letter-spacing:-.01em"><span style="color:#C9A8FF;font-size:11px"><span data-bind="shotNum"></span></span><span data-bind="shotLabel"></span></span>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 6px 4px">
             <div style="display:flex;flex-wrap:wrap;gap:7px">
@@ -1578,12 +1580,16 @@
 
 <script>
 (function () {
-  var shots = ["Opportunités en cours", "CA signé", "Pipeline commercial", "Relances à faire", "Prévisionnel", "Activité équipe"];
+  var shots = ["Tableau de bord", "Tâches & semaine", "Devis", "Reporting de prospection"];
+  var files = ["tableau-de-bord", "taches-semaine", "devis", "reporting-prospection"];
+  files.forEach(function (f) { var i = new Image(); i.src = "captures/" + f + ".webp"; });
   var cur = 0, box = document.getElementById("mae-shots");
   if (!box) return;
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
   function render() {
-    var binds = { shotPlaceholder: "CAPTURE MAESTRO — " + shots[cur].toUpperCase(), shotNum: pad(cur + 1) + " / " + pad(shots.length), shotLabel: shots[cur] };
+    var img = document.getElementById("shot-img");
+    if (img) { img.src = "captures/" + files[cur] + ".webp"; img.alt = "Capture de Maestro : " + shots[cur].toLowerCase(); }
+    var binds = { shotNum: pad(cur + 1) + " / " + pad(shots.length), shotLabel: shots[cur] };
     document.querySelectorAll("[data-bind]").forEach(function (el) { var k = el.getAttribute("data-bind"); if (k in binds) el.textContent = binds[k]; });
     box.innerHTML = shots.map(function (label, i) {
       var on = i === cur;
